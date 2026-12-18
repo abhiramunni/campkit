@@ -125,3 +125,114 @@ onerror="this.style.display='none'">
 <div class="chipRow" id="styleRow">
 <button type="button" class="chip on" data-style="car">Car camp — boot carries it</button>
 <button type="button" class="chip" data-style="bike">Bike — panniers only</button>
+<button type="button" class="chip" data-style="trek">Trek-in — everything on backs</button>
+</div>
+<p class="helper" style="margin-top:9px"><b>What this means:</b> this changes how much shared gear CampKit assumes, and whether the total weight is a boot-load or a back-load.</p>
+</div>
+<div class="outGrid">
+<div class="out"><div class="oLabel">Tent size to bring</div>
+<div class="oVal" id="outTent">5<small>-berth</small></div>
+<p id="outTentWhy">People + 1 berth. The spare berth is where bags and boots live, so nobody sleeps hugging a rucksack.</p></div>
+<div class="out"><div class="oLabel">Sleeping-bag rating</div>
+<div class="oVal" id="outBag">3<small>°C comfort</small></div>
+<p>Night temperature minus a 5°C safety margin. Forecasts miss, and cold sleepers feel it first.</p></div>
+<div class="out"><div class="oLabel">Water to carry</div>
+<div class="oVal" id="outWater">24<small> litres</small></div>
+<p>3 litres per person per night — drinking, cooking and a wash. One litre weighs one kilo.</p></div>
+<div class="out"><div class="oLabel">Food weight</div>
+<div class="oVal" id="outFood">6.4<small> kg</small></div>
+<p>About 0.8 kg of food per person per night. Fresh and tinned food weighs more; dry food less.</p></div>
+<div class="out"><div class="oLabel">Total kit weight</div>
+<div class="oVal" id="outTotal">72.4<small> kg</small></div>
+<p id="outTotalWhy">Shared gear + personal gear + food + water, all in.</p></div>
+<div class="out"><div class="oLabel">Per person</div>
+<div class="oVal" id="outPer">18.1<small> kg each</small></div>
+<p id="outPerWhy">Split evenly. In a car this is just boot space; on backs, keep it under about 15 kg.</p></div>
+</div>
+<div class="planVerdict" id="planVerdict"></div>
+</div>
+</section>
+<section class="section reveal" id="pack">
+<div class="secHead"><span class="secNum">02</span>
+<div><h2>Pack by weight</h2>
+<p>Tap an item as it goes into the bag. Weights are honest averages for one shared kit — your gear may differ a little.</p></div>
+</div>
+<div class="packTop">
+<div class="flatWrap">
+<img class="flatImg" src="campkit-flatlay.webp" alt="Camping gear laid out flat: tent, lantern, stove and warm layers"
+onerror="this.style.display='none'">
+<div class="flatCap"><b>Lay it out before you pack it.</b><br>If it is not on the floor, it is not in the bag.</div>
+</div>
+<div class="card">
+<div class="ringWrap">
+<div class="ring" aria-hidden="true">
+<svg width="118" height="118" viewBox="0 0 118 118">
+<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#d98e2b"/><stop offset="100%" stop-color="#b4502a"/>
+</linearGradient></defs>
+<circle class="ringBg" cx="59" cy="59" r="50"/>
+<circle class="ringFg" id="ringFg" cx="59" cy="59" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+</svg>
+<div class="ringMid"><div><b id="ringPct">0%</b><span>packed</span></div></div>
+</div>
+<div>
+<h3 id="packSummary">0 of 25 items packed</h3>
+<p class="helper" id="packWeight">Packed weight so far: <b>0 kg</b> of 13.79 kg on the list.</p>
+<p class="helper" style="margin-top:6px"><b>What this means:</b> the ring counts items, the kilos count effort. Both should look right before you zip up.</p>
+<div class="chipRow" style="margin-top:14px" id="packFilterRow">
+<button type="button" class="chip on" data-pfilter="all">Show everything</button>
+<button type="button" class="chip" data-pfilter="unpacked">Still to pack</button>
+</div>
+<div style="margin-top:12px">
+<button type="button" class="btn btnGhost btnSmall" id="packReset">Untick everything</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="gearList"></div>
+<div class="card">
+<h3>Add your own gear</h3>
+<p class="helper" style="margin-bottom:12px">A camera, a guitar, the good coffee press — add it with its weight and it joins the list. Your items survive “remove samples”.</p>
+<div class="addRow">
+<input type="text" id="customName" maxlength="48" placeholder="Item name, e.g. Camp chair" aria-label="Custom item name">
+<input type="number" id="customWeight" min="0" max="30000" step="10" placeholder="Grams" aria-label="Custom item weight in grams">
+<button type="button" class="btn btnPrimary" id="customAdd">Add item</button>
+</div>
+<p class="msg" id="customMsg" role="status"></p>
+</div>
+</section>
+<section class="section reveal" id="pitch">
+<div class="secHead"><span class="secNum">03</span>
+<div><h2>Pitch in the right spot</h2>
+<p>Walk the ground first. Score what you find, fix what you can, then raise the tent step by step.</p></div>
+</div>
+<div class="grid2">
+<div class="card">
+<h3>Campsite scorer</h3>
+<p class="helper" style="margin-bottom:16px">Slide each one from 0 (bad) to 5 (perfect). <b>What this means:</b> a high score is a dry, flat, sheltered sleep — not just a pretty view.</p>
+<div id="critList"></div>
+</div>
+<div>
+<div class="card" style="margin-bottom:18px">
+<div class="scoreWrap">
+<div class="scoreDial" aria-hidden="true">
+<svg width="150" height="150" viewBox="0 0 150 150">
+<circle cx="75" cy="75" r="64" fill="none" stroke="#f3e8d3" stroke-width="13"/>
+<circle id="scoreFg" cx="75" cy="75" r="64" fill="none" stroke="#b4502a" stroke-width="13"
+stroke-linecap="round" stroke-dasharray="402.12" stroke-dashoffset="402.12"
+style="transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.3,1)"/>
+</svg>
+<div class="scoreMid"><div><b id="scoreVal">0</b><span>out of 100</span></div></div>
+</div>
+<div>
+<h3 id="scoreVerdict">A good pitch</h3>
+<p class="helper" id="scoreWhy">Flat, sheltered and safely away from the stream bed.</p>
+</div>
+</div>
+<ul class="warnList" id="warnList"></ul>
+</div>
+<div class="card">
+<h3>Raise the tent — six steps</h3>
+<p class="helper" style="margin-bottom:14px">Tap each step as you finish it. <b id="pitchProgress">0 of 6 done.</b></p>
+<ol class="steps" id="pitchSteps"></ol>
