@@ -1,0 +1,14 @@
+CampKit release manifest — 2026-12-18
+
+index.html	69993 bytes	sha256:e353a3b9d9c8f5ee
+README.md	5948 bytes	sha256:e88862db928f2040
+qa-test.js	11417 bytes	sha256:ed2408ad56481c2d
+campkit-hero.webp	232000 bytes	sha256:04766a587ed8ede3
+campkit-flatlay.webp	253412 bytes	sha256:1fcbd46ab25082a2
+favicon.svg	267 bytes	sha256:f7978419a8e44cc8
+.nojekyll	0 bytes	sha256:e3b0c44298fc1c14
+LICENSE	1069 bytes	sha256:7a2b054ff368c202
+404.html	510 bytes	sha256:d434e6eb2ae296dd
+robots.txt	82 bytes	sha256:c1c80926b1d6269d
+sitemap.xml	229 bytes	sha256:1e15ccb5ea0a365b
+CHANGELOG.md	274 bytes	sha256:4342a00346346bcd
