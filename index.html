@@ -347,4 +347,78 @@ var GEAR=[
 {g:'Kitchen',items:[
 {id:'stove',n:'Stove',note:'Test it at home first.',w:650},
 {id:'gas',n:'Gas canister',note:'One per two nights is safe.',w:450},
-{id:'pots',n:'Pot + pan set',note:'One lidded pot cooks most things.',w:700}
+{id:'pots',n:'Pot + pan set',note:'One lidded pot cooks most things.',w:700},
+{id:'crockery',n:'Mugs + plates',note:'Enamel survives being sat on.',w:500},
+{id:'cutlery',n:'Cutlery + knife',note:'Plus a small board.',w:200},
+{id:'lighter',n:'Lighter + matches',note:'Two ways to make fire, kept dry.',w:80}]},
+{g:'Clothes',items:[
+{id:'warm',n:'Warm layer',note:'For after sunset.',w:600},
+{id:'rain',n:'Rain shell',note:'Hill weather changes fast.',w:350},
+{id:'socks',n:'Spare socks',note:'Dry socks are a mood.',w:120},
+{id:'beanie',n:'Beanie + gloves',note:'Heat escapes here first.',w:180},
+{id:'shoes',n:'Camp shoes',note:'For midnight trips out.',w:700}]},
+{g:'Safety',items:[
+{id:'torch',n:'Head torch',note:'Hands free, friends unblinded.',w:90},
+{id:'firstaid',n:'First-aid kit',note:'Plasters to personal meds.',w:400},
+{id:'powerbank',n:'Power bank + cable',note:'Cold drains batteries fast.',w:350},
+{id:'map',n:'Map + compass',note:'Paper beats no signal.',w:120}]}
+];
+var SEED_PACKED=['tent','footprint','bag','mat','stove','torch','firstaid'];
+var CRITERIA=[
+{id:'flat',n:'Flat ground',hint:'Lie down where the tent will go. Any slope means sliding all night.',seed:5,
+warn:'The ground slopes — you will slide downhill in your sleep. Find flatter ground or sleep head-uphill.'},
+{id:'shade',n:'Shade for the morning',hint:'A tent in full sun is an oven by 7 a.m.',seed:3,
+warn:'No morning shade — expect a hot, early wake-up. Pitch where trees block the sunrise.'},
+{id:'water',n:'Water nearby',hint:'A tap or stream within a short walk saves heavy carries.',seed:3,
+warn:'Water is far — carry the full amount from waypoint 01 and ration washing-up.'},
+{id:'wind',n:'Shelter from wind',hint:'Behind trees or a rise, not on an exposed ridge.',seed:4,
+warn:'Exposed to wind — peg every guyline and point the door away from the gusts.'},
+{id:'stream',n:'Away from stream beds',hint:'Dry stream beds flood fast in hill rain, even far from the storm.',seed:5,
+warn:'Too close to a stream bed — flash water can arrive with no local rain. Move to higher ground.'},
+{id:'sun',n:'Morning sun',hint:'A little early sun dries dew and warms breakfast.',seed:3,
+warn:'No morning sun — the tent will stay damp. Shake it out and dry it before packing.'}
+];
+var PITCH_STEPS=[
+{n:'Clear the ground',p:'Kick away stones, sticks and anything sharp. Your back will find whatever you miss.'},
+{n:'Lay the footprint, then the tent',p:'Footprint slightly smaller than the tent floor, so rain does not pool under you.'},
+{n:'Poles in, tent up',p:'Feed poles through sleeves or clip them on, then raise the tent before pegging.'},
+{n:'Peg the corners first',p:'Pull the floor taut and square, pegs at 45 degrees leaning away from the tent.'},
+{n:'Guylines out',p:'Every line pegged and tensioned — this is what stops the 2 a.m. flapping.'},
+{n:'Fly on, door zipped, gear in',p:'Rain fly over the top, vents open a crack, then bags inside and boots in the porch.'}
+];
+var MEALS=[
+{id:'maggi',n:'Masala Maggi',tag:'One pot · 10 min',p:'The hill classic, with real veg.',
+ing:[['Instant noodles',70,'g'],['Mixed vegetables',80,'g'],['Onion',30,'g'],['Oil',10,'ml']]},
+{id:'poha',n:'Poha',tag:'Breakfast · 12 min',p:'Light, lemony, hard to burn.',
+ing:[['Flattened rice (poha)',60,'g'],['Peanuts',20,'g'],['Onion',30,'g'],['Oil',10,'ml']]},
+{id:'khichdi',n:'Khichdi',tag:'One pot · 25 min',p:'Warm, filling, gentle.',
+ing:[['Rice',60,'g'],['Dal',40,'g'],['Mixed vegetables',80,'g'],['Ghee',10,'ml']]},
+{id:'pasta',n:'Camp pasta',tag:'Dinner · 18 min',p:'Tomato pasta, camp style.',
+ing:[['Pasta',80,'g'],['Tomato sauce',60,'g'],['Cheese',20,'g'],['Mixed vegetables',50,'g']]},
+{id:'oats',n:'Oats & nuts',tag:'Breakfast · 6 min',p:'Hot oats, nuts, honey.',
+ing:[['Oats',50,'g'],['Milk powder',25,'g'],['Mixed nuts',20,'g'],['Honey',15,'ml']]},
+{id:'bhurji',n:'Egg bhurji + bread',tag:'Breakfast · 12 min',p:'Spiced eggs on toast.',
+ing:[['Eggs',2,'pc'],['Bread slices',2,'pc'],['Onion',30,'g'],['Oil',10,'ml']]},
+{id:'rajma',n:'Rajma rice',tag:'Dinner · 20 min',p:'Pure comfort, reheated.',
+ing:[['Rice',60,'g'],['Rajma (cooked)',80,'g'],['Onion',30,'g'],['Oil',10,'ml']]},
+{id:'soup',n:'Soup & toastie',tag:'Light · 10 min',p:'For a late arrival.',
+ing:[['Soup mix',25,'g'],['Bread slices',2,'pc'],['Cheese',20,'g'],['Butter',10,'g']]}
+];
+var GO=[
+{id:'weather',n:'Weather checked',p:'Forecast for the exact campsite, including rain and wind overnight.'},
+{id:'told',n:'Someone knows the plan',p:'A friend or family member has the location and your return time.'},
+{id:'permit',n:'Permits & permission sorted',p:'Forest, panchayat or campsite permission where the rules ask for it.'},
+{id:'fire',n:'Fire rules known',p:'Whether fires are allowed at all, and where. When in doubt, no fire.'}
+];
+var LNT=[
+{id:'plan',n:'Plan ahead',p:'Know the rules and weather before you arrive.'},
+{id:'durable',n:'Camp on durable ground',p:'Established pitches, rock or dry grass — not fragile plants.'},
+{id:'waste',n:'Carry every scrap out',p:'All rubbish, including food bits and tissue, leaves with you.'},
+{id:'leave',n:'Leave what you find',p:'Rocks, flowers and firewood stay where they belong.'},
+{id:'fire',n:'Minimise campfire impact',p:'Use a stove, or an existing fire ring. Drown, stir, feel cold.'},
+{id:'wildlife',n:'Respect wildlife & others',p:'Food stored away, noise down after dark, animals left alone.'}
+];
+var GUIDES=[
+{n:'Condensation in the tent',s:'Why the inside of your tent is wet by morning',
+b:'<b>Your breath is the rain.</b> Two sleepers breathe out about a litre of water overnight; it condenses on cold tent walls. Keep vents open even when cold, wet clothes in the porch, and never cook inside \u2014 a stove adds moisture and carbon-monoxide risk.'},
+{n:'Campfire legality in India',s:'The short answer: check local rules, every time',
