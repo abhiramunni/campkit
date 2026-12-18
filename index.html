@@ -623,4 +623,132 @@ state.packed[id]=!state.packed[id];save();renderPack();}
 el.addEventListener('click',function(e){
 if(e.target.closest&&e.target.closest('[data-del]'))return;toggle();});
 el.addEventListener('keydown',function(e){
-if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();
+if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+});
+$$('#gearList [data-del]').forEach(function(btn){
+btn.addEventListener('click',function(e){
+e.stopPropagation();
+var id=btn.getAttribute('data-del');
+state.custom=state.custom.filter(function(i){return i.id!==id;});
+delete state.packed[id];save();renderPack();
+$('#customMsg').textContent='Item removed.';
+});
+});
+}
+$$('#packFilterRow .chip').forEach(function(c){
+c.addEventListener('click',function(){state.packFilter=c.getAttribute('data-pfilter');save();renderPack();});
+});
+$('#packReset').addEventListener('click',function(){
+state.packed={};save();renderPack();
+});
+$('#customAdd').addEventListener('click',function(){
+var name=$('#customName').value.trim();
+var w=parseInt($('#customWeight').value,10);
+if(!name){$('#customMsg').textContent='Give the item a name first.';return;}
+if(!(w>0)){$('#customMsg').textContent='Add its weight in grams — a guess is fine.';return;}
+w=clamp(w,1,30000);
+state.custom.push({id:'custom-'+Date.now()+'-'+Math.floor(Math.random()*9999),n:name.slice(0,48),w:w});
+$('#customName').value='';$('#customWeight').value='';
+save();renderPack();
+$('#customMsg').textContent=name+' added to your gear ('+w+' g).';
+});
+function renderCrit(){
+$('#critList').innerHTML=CRITERIA.map(function(c){
+return '<div class="crit"><div class="critHead"><b>'+esc(c.n)+'</b>'+
+'<output id="critOut-'+c.id+'">'+state.crit[c.id]+' / 5</output></div>'+
+'<input type="range" min="0" max="5" step="1" value="'+state.crit[c.id]+'" data-crit="'+c.id+'" aria-label="'+esc(c.n)+'">'+
+'<p>'+esc(c.hint)+'</p></div>';
+}).join('');
+$$('#critList [data-crit]').forEach(function(r){
+r.addEventListener('input',function(){
+state.crit[r.getAttribute('data-crit')]=clamp(parseInt(r.value,10)||0,0,5);
+save();renderScore();
+});
+});
+}
+function scoreMath(){
+var sum=CRITERIA.reduce(function(a,c){return a+(state.crit[c.id]||0);},0);
+return{sum:sum,score:Math.round(sum/30*100)};
+}
+function renderScore(){
+CRITERIA.forEach(function(c){
+var o=$('#critOut-'+c.id);if(o)o.textContent=state.crit[c.id]+' / 5';
+var r=document.querySelector('[data-crit="'+c.id+'"]');if(r)r.value=state.crit[c.id];
+});
+var s=scoreMath();
+$('#scoreVal').textContent=s.score;
+$('#scoreFg').style.strokeDashoffset=(402.12*(1-s.score/100)).toFixed(1);
+var verdict,why;
+if(s.score>=85){verdict='A near-perfect pitch';why='Flat, sheltered, water close and safely placed. Claim it before someone else does.';}
+else if(s.score>=65){verdict='A good pitch';why='Solid ground with a flaw or two you can work around. Check the notes below.';}
+else if(s.score>=45){verdict='Workable, with care';why='You can sleep here, but fix the weak spots below or keep looking a little longer.';}
+else{verdict='Keep walking';why='This spot will cost you sleep or safety. A better pitch is worth ten more minutes.';}
+$('#scoreVerdict').textContent=verdict;
+$('#scoreWhy').textContent=why;
+var warns=CRITERIA.filter(function(c){return state.crit[c.id]<=1;});
+$('#warnList').innerHTML=warns.length
+? warns.map(function(c){return '<li>'+esc(c.warn)+'</li>';}).join('')
+: '<li class="ok">No red flags. Peg well, keep vents open a crack, and enjoy the night.</li>';
+}
+function renderPitchSteps(){
+var done=PITCH_STEPS.filter(function(_,i){return state.pitchDone[i];}).length;
+$('#pitchProgress').textContent=done+' of 6 done.'+(done===6?' Tent up — kettle on.':'');
+$('#pitchSteps').innerHTML=PITCH_STEPS.map(function(s,i){
+return '<li data-step="'+i+'" class="'+(state.pitchDone[i]?'done':'')+'" role="button" tabindex="0">'+
+'<span class="sBox">'+(state.pitchDone[i]?CHECK:(i+1))+'</span>'+
+'<span class="sBody"><b>'+esc(s.n)+'</b><p>'+esc(s.p)+'</p></span></li>';
+}).join('');
+$$('#pitchSteps li').forEach(function(li){
+function toggle(){var i=li.getAttribute('data-step');
+state.pitchDone[i]=!state.pitchDone[i];save();renderPitchSteps();}
+li.addEventListener('click',toggle);
+li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+});
+}
+function servings(){return state.people*state.nights;}
+function shopping(){
+var agg={},order=[];
+MEALS.forEach(function(m){
+if(!state.meals[m.id])return;
+m.ing.forEach(function(ing){
+var key=ing[0]+'|'+ing[2];
+if(!agg[key]){agg[key]={n:ing[0],qty:0,unit:ing[2]};order.push(key);}
+agg[key].qty+=ing[1]*servings();
+});
+});
+return order.map(function(k){return agg[k];});
+}
+function qtyText(q,unit){
+if(unit==='g'&&q>=1000)return fmt(q/1000,2)+' kg';
+if(unit==='ml'&&q>=1000)return fmt(q/1000,2)+' L';
+return fmt(q,0)+' '+unit;
+}
+function renderEat(){
+$('#mealGrid').innerHTML=MEALS.map(function(m){
+var on=!!state.meals[m.id];
+return '<button type="button" class="meal'+(on?' on':'')+'" data-meal="'+m.id+'" aria-pressed="'+on+'">'+
+'<span class="mTag">'+esc(m.tag)+'</span><h4>'+esc(m.n)+'</h4><p>'+esc(m.p)+'</p>'+
+'<div class="mPick">'+(on?'On the menu — tap to remove':'Tap to add to the menu')+'</div></button>';
+}).join('');
+$$('#mealGrid .meal').forEach(function(b){
+b.addEventListener('click',function(){
+var id=b.getAttribute('data-meal');
+state.meals[id]=!state.meals[id];save();renderEat();
+});
+});
+var list=shopping();
+$('#shopList').innerHTML=list.length
+? list.map(function(i){return '<li><span>'+esc(i.n)+'</span><b>'+qtyText(i.qty,i.unit)+'</b></li>';}).join('')
+: '<li class="emptyNote">No meals picked yet — tap a meal above and the list writes itself.</li>';
+}
+function copyText(text,msgEl,okMsg){
+function done(){msgEl.textContent=okMsg;}
+function fallback(){
+try{
+var ta=document.createElement('textarea');ta.value=text;
+ta.style.position='fixed';ta.style.opacity='0';
+document.body.appendChild(ta);ta.select();
+document.execCommand('copy');document.body.removeChild(ta);done();
+}catch(e){msgEl.textContent='Copy did not work here — long-press the list to copy it manually.';}
+}
+if(navigator.clipboard&&navigator.clipboard.writeText){
