@@ -15,3 +15,113 @@
 <div class="stars" id="introStars" aria-hidden="true"></div>
 <svg class="introLogo" viewBox="0 0 120 120" aria-hidden="true">
 <path d="M60 14 L106 94 L14 94 Z" fill="none" stroke="#f4c87e" stroke-width="5" stroke-linejoin="round"/>
+<path d="M60 44 L82 94 L38 94 Z" fill="rgba(224,100,40,.28)" stroke="#e06428" stroke-width="3.5" stroke-linejoin="round"/>
+<path class="flame" d="M60 66 C66 76 68 82 60 92 C52 82 54 76 60 66 Z" fill="#f0a63c"/>
+<circle cx="60" cy="86" r="4" fill="#ffe9bd"/>
+<path d="M8 104 H112" stroke="#a9712f" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+</svg>
+<div id="introTitle" aria-label="CampKit"></div>
+<div class="introSub">One night under canvas</div>
+<div class="introBar"><i></i></div>
+<div class="introSkip">Tap anywhere to skip</div>
+</div>
+<div class="shell">
+<aside class="rail">
+<div class="brand">
+<svg viewBox="0 0 120 120" aria-hidden="true">
+<path d="M60 14 L106 94 L14 94 Z" fill="none" stroke="#b4502a" stroke-width="7" stroke-linejoin="round"/>
+<path d="M60 48 L80 94 L40 94 Z" fill="rgba(217,142,43,.35)"/>
+<path d="M60 68 C65 77 66 82 60 90 C54 82 55 77 60 68 Z" fill="#e06428"/>
+</svg>
+<div><b>CampKit</b><small>Basecamp map</small></div>
+</div>
+<p class="railNote">Five waypoints, cold idea to warm tent.</p>
+<nav class="trail" id="trailNav" aria-label="CampKit sections">
+<a class="waypoint on" href="#plan" data-nav="plan"><span class="dot">01</span><span>Plan<small>Who, how cold, how long</small></span></a>
+<a class="waypoint" href="#pack" data-nav="pack"><span class="dot">02</span><span>Pack<small>Weighted gear checklist</small></span></a>
+<a class="waypoint" href="#pitch" data-nav="pitch"><span class="dot">03</span><span>Pitch<small>Score the spot, raise the tent</small></span></a>
+<a class="waypoint" href="#eat" data-nav="eat"><span class="dot">04</span><span>Eat<small>Camp kitchen scaler</small></span></a>
+<a class="waypoint" href="#safe" data-nav="safe"><span class="dot">05</span><span>Stay safe<small>Go / no-go, budget, guides</small></span></a>
+</nav>
+<div class="railFoot">Saved on this device only.<br><b>No account. No uploads.</b><br>Works offline once loaded.</div>
+</aside>
+<main>
+<nav class="topChips" aria-label="CampKit sections">
+<a href="#plan"><b>01</b>Plan</a><a href="#pack"><b>02</b>Pack</a><a href="#pitch"><b>03</b>Pitch</a>
+<a href="#eat"><b>04</b>Eat</a><a href="#safe"><b>05</b>Stay safe</a>
+</nav>
+<header class="hero">
+<div class="heroMedia">
+<img class="heroImg" src="campkit-hero.webp" alt="A glowing tent under a starry winter sky in the hills"
+onerror="this.style.display='none'">
+<div class="heroShade"></div>
+<canvas id="embers" aria-hidden="true"></canvas>
+<div class="heroCopy">
+<div class="eyebrow">Winter camping planner</div>
+<h1>One night<br>under canvas.</h1>
+<p>Tell CampKit who is coming and how cold it will get. It works out tent, sleeping bags, water and weight — in plain words.</p>
+</div>
+</div>
+<div class="verdictCard">
+<div class="vIcon" aria-hidden="true">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+<path d="M12 3 L22 20 H2 Z"/><path d="M12 11 L16.5 20 H7.5 Z" fill="currentColor" stroke="none" opacity=".85"/>
+</svg>
+</div>
+<div>
+<h2 id="heroVerdictTitle">Your trip at a glance</h2>
+<p id="heroVerdict">Four people, two nights, 8°C after dark — a comfortable car camp with room to spare.</p>
+</div>
+<div class="verdictStats">
+<div><b id="statTent">5-berth</b><span>Tent size</span></div>
+<div><b id="statBag">3°C</b><span>Bag rating</span></div>
+<div><b id="statWater">24 L</b><span>Water</span></div>
+</div>
+</div>
+</header>
+<section class="coach" id="coach" aria-label="Getting started">
+<h2>New to camping?</h2>
+<p>Three steps, in order. Everything is saved on this device.</p>
+<div class="coachSteps">
+<div class="coachStep"><b>STEP 1</b><h3>Plan the night</h3><p>People, nights, coldest temperature — CampKit sizes tent and bags.</p></div>
+<div class="coachStep"><b>STEP 2</b><h3>Pack by weight</h3><p>Tick gear into the bag; watch the ring and kilos.</p></div>
+<div class="coachStep"><b>STEP 3</b><h3>Check before you go</h3><p>Score the pitch, scale food, run waypoint 05.</p></div>
+</div>
+<button class="btn btnPrimary" id="coachDone" type="button">Got it — start planning</button>
+</section>
+<section class="section reveal" id="plan">
+<div class="secHead"><span class="secNum">01</span>
+<div><h2>Plan the night</h2>
+<p>Four honest inputs. Every number below shows its working, so you can trust it — or argue with it.</p></div>
+</div>
+<div class="card">
+<div class="grid3">
+<div>
+<label class="fLabel" for="peopleOut">People coming</label>
+<div class="stepper">
+<button type="button" id="peopleMinus" aria-label="One fewer person">−</button>
+<output id="peopleOut">4<small>people</small></output>
+<button type="button" id="peoplePlus" aria-label="One more person">+</button>
+</div>
+<p class="helper" style="margin-top:8px"><b>What this means:</b> everyone who will sleep in the tent, kids included.</p>
+</div>
+<div>
+<label class="fLabel" for="nightsOut">Nights out</label>
+<div class="stepper">
+<button type="button" id="nightsMinus" aria-label="One fewer night">−</button>
+<output id="nightsOut">2<small>nights</small></output>
+<button type="button" id="nightsPlus" aria-label="One more night">+</button>
+</div>
+<p class="helper" style="margin-top:8px"><b>What this means:</b> sleeps under canvas, not total trip days.</p>
+</div>
+<div>
+<label class="fLabel" for="tempRange">Coldest night temperature</label>
+<input type="range" id="tempRange" min="-5" max="30" step="1" value="8">
+<p class="helper"><b id="tempOut">8°C</b> — check the forecast for the campsite, not your home town. Hills run colder.</p>
+</div>
+</div>
+<div style="margin-top:18px">
+<span class="fLabel">How are you getting there?</span>
+<div class="chipRow" id="styleRow">
+<button type="button" class="chip on" data-style="car">Car camp — boot carries it</button>
+<button type="button" class="chip" data-style="bike">Bike — panniers only</button>
