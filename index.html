@@ -530,3 +530,97 @@ return{p:p,n:n,t:t,berth:berth,bag:bag,water:water,food:food,total:total,per:tot
 function renderPlan(){
 var m=planMath();
 $('#peopleOut').innerHTML=m.p+'<small>'+(m.p===1?'person':'people')+'</small>';
+
+$('#nightsOut').innerHTML=m.n+'<small>'+(m.n===1?'night':'nights')+'</small>';
+$('#tempRange').value=m.t;
+$('#tempOut').textContent=m.t+'°C';
+$$('#styleRow .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-style')===state.style);});
+$('#outTent').innerHTML=m.berth+'<small>-berth</small>';
+$('#outTentWhy').textContent=m.berth>6
+? 'People + 1 berth is past one big tent — split into two tents that add up to '+m.berth+' berths, so gear still gets its corner.'
+: 'People + 1 berth. The spare berth is where bags and boots live, so nobody sleeps hugging a rucksack.';
+$('#outBag').innerHTML=m.bag+'<small>°C comfort</small>';
+$('#outWater').innerHTML=m.water+'<small> litres</small>';
+$('#outFood').innerHTML=fmt(m.food)+'<small> kg</small>';
+$('#outTotal').innerHTML=fmt(m.total)+'<small> kg</small>';
+$('#outTotalWhy').textContent='Shared gear '+fmt(m.style.shared)+' kg + personal gear '+fmt(m.style.per*m.p)+
+' kg + food '+fmt(m.food)+' kg + water '+m.water+' kg.';
+$('#outPer').innerHTML=fmt(m.per)+'<small> kg each</small>';
+$('#outPerWhy').textContent=state.style==='car'
+? 'Split evenly. In a car this is boot space, not back pain — just check the boot swallows it.'
+: 'Split evenly. On backs or panniers, keep it near or under about 15 kg each.';
+var cold=m.t<=2?'properly cold':(m.t<=10?'a crisp winter night':(m.t<=18?'mild after dark':'warm after dark'));
+var load=state.style==='car'
+? 'the car carries the '+fmt(m.total)+' kg, so comfort wins over lightness'
+: (m.per<=15?'at '+fmt(m.per)+' kg each the load is honest but carryable'
+:'at '+fmt(m.per)+' kg each the load is heavy — trim water by refilling, or drop a night');
+$('#planVerdict').innerHTML='<b>The verdict:</b> '+m.p+(m.p===1?' person':' people')+', '+m.n+(m.n===1?' night':' nights')+
+', '+m.t+'°C after dark — '+cold+'. Bring a '+m.berth+'-berth tent and bags rated to '+m.bag+
+'°C comfort, carry '+m.water+' litres of water, and '+load+'.';
+$('#heroVerdictTitle').textContent=m.p+(m.p===1?' person':' people')+' · '+m.n+(m.n===1?' night':' nights')+' · '+m.t+'°C';
+$('#heroVerdict').textContent='A '+m.berth+'-berth tent, '+m.bag+'°C sleeping bags and '+m.water+
+' litres of water — '+fmt(m.total)+' kg of kit all in, '+fmt(m.per)+' kg each.';
+$('#statTent').textContent=m.berth+'-berth';
+$('#statBag').textContent=m.bag+'°C';
+$('#statWater').textContent=m.water+' L';
+$('#servingsNote').innerHTML='Servings: '+m.p+(m.p===1?' person':' people')+' × '+m.n+(m.n===1?' night':' nights')+
+' = <b>'+(m.p*m.n)+' servings</b> of each picked meal.';
+$('#budgetPeople').textContent=m.p+(m.p===1?' person':' people');
+}
+function bindStepper(minus,plus,key,lo,hi){
+$(minus).addEventListener('click',function(){state[key]=clamp(state[key]-1,lo,hi);save();renderAll();});
+$(plus).addEventListener('click',function(){state[key]=clamp(state[key]+1,lo,hi);save();renderAll();});
+}
+bindStepper('#peopleMinus','#peoplePlus','people',1,12);
+bindStepper('#nightsMinus','#nightsPlus','nights',1,7);
+$('#tempRange').addEventListener('input',function(){state.temp=clamp(parseInt(this.value,10)||0,-5,30);save();renderPlan();});
+$$('#styleRow .chip').forEach(function(c){
+c.addEventListener('click',function(){state.style=c.getAttribute('data-style');save();renderPlan();});
+});
+var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 L9.5 18 L20 6"/></svg>';
+function allGear(){
+var out=[];
+GEAR.forEach(function(gr){gr.items.forEach(function(it){
+out.push({id:it.id,n:it.n,note:it.note,w:it.w,group:gr.g,custom:false});});});
+state.custom.forEach(function(it){
+out.push({id:it.id,n:it.n,note:'Your own item.',w:it.w,group:'Your gear',custom:true});});
+return out;
+}
+function renderPack(){
+var items=allGear(),packed=items.filter(function(i){return state.packed[i.id];});
+var totalW=items.reduce(function(a,i){return a+i.w;},0);
+var packedW=packed.reduce(function(a,i){return a+i.w;},0);
+var pct=items.length?Math.round(packed.length/items.length*100):0;
+$('#ringPct').textContent=pct+'%';
+$('#ringFg').style.strokeDashoffset=(314.16*(1-pct/100)).toFixed(1);
+$('#packSummary').textContent=packed.length+' of '+items.length+' items packed';
+$('#packWeight').innerHTML='Packed weight so far: <b>'+fmt(packedW/1000,2)+' kg</b> of '+fmt(totalW/1000,2)+' kg on the list.';
+$$('#packFilterRow .chip').forEach(function(c){
+c.classList.toggle('on',c.getAttribute('data-pfilter')===state.packFilter);});
+var groups=[],byGroup={};
+items.forEach(function(i){
+if(state.packFilter==='unpacked'&&state.packed[i.id])return;
+if(!byGroup[i.group]){byGroup[i.group]=[];groups.push(i.group);}
+byGroup[i.group].push(i);
+});
+if(!groups.length){
+$('#gearList').innerHTML='<div class="card"><p class="emptyNote">Everything is packed. Zip up and go — the hills are waiting.</p></div>';
+return;
+}
+$('#gearList').innerHTML=groups.map(function(g){
+return '<div class="gearGroup"><h4>'+esc(g)+'</h4>'+byGroup[g].map(function(i){
+return '<div class="gear'+(state.packed[i.id]?' packed':'')+'" data-gear="'+esc(i.id)+'" role="button" tabindex="0" aria-pressed="'+(!!state.packed[i.id])+'">'+
+'<span class="box">'+CHECK+'</span>'+
+'<span class="gName">'+esc(i.n)+'<small>'+esc(i.note)+'</small></span>'+
+'<span class="gWt">'+i.w+' g</span>'+
+(i.custom?'<button type="button" class="gDel" data-del="'+esc(i.id)+'" aria-label="Remove '+esc(i.n)+'">×</button>':'')+
+'</div>';
+}).join('')+'</div>';
+}).join('');
+$$('#gearList .gear').forEach(function(el){
+function toggle(){var id=el.getAttribute('data-gear');
+state.packed[id]=!state.packed[id];save();renderPack();}
+el.addEventListener('click',function(e){
+if(e.target.closest&&e.target.closest('[data-del]'))return;toggle();});
+el.addEventListener('keydown',function(e){
+if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();
