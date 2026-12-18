@@ -109,3 +109,5 @@ and plan settings.
 Weights, ratings and quantities are planning estimates — always check the
 forecast, local rules (especially around campfires and permits) and your own
 gear before you go.
+
+> Live and verified 18 Dec 2026: https://abhiramunni.github.io/campkit/
