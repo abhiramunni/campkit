@@ -422,3 +422,111 @@ var GUIDES=[
 {n:'Condensation in the tent',s:'Why the inside of your tent is wet by morning',
 b:'<b>Your breath is the rain.</b> Two sleepers breathe out about a litre of water overnight; it condenses on cold tent walls. Keep vents open even when cold, wet clothes in the porch, and never cook inside \u2014 a stove adds moisture and carbon-monoxide risk.'},
 {n:'Campfire legality in India',s:'The short answer: check local rules, every time',
+b:'<b>There is no single all-India rule.</b> Many forest areas, national parks and hill stations ban open fires, especially in the dry season, and fines are real. Private campsites often allow fires only in their rings with their wood. Ask the campsite or forest office first; if nobody can confirm it is allowed, cook on a stove.'},
+{n:'Keeping food from animals',s:'Monkeys, dogs and ants all read your menu',
+b:'<b>Store food sealed, hard and high.</b> A hard box or tight dry bag in the car boot or hung from a branch, never snacks in the sleeping area. Clean plates the same night and bag all scraps \u2014 food left on a table belongs to the monkeys now.'},
+{n:'The cold sleep system',s:'Bag, mat and layers work as one team',
+b:'<b>The mat matters as much as the bag.</b> Cold ground steals heat faster than cold air. Sleep in dry base layers, wear the beanie, keep tomorrow\u2019s clothes inside the bag, and eat something warm before bed \u2014 your body is the heater.'},
+{n:'The rain plan',s:'Decide it before the sky does',
+b:'<b>Pitch the tarp first, tent second.</b> Keep one full dry outfit sealed in plastic, site the tent off low ground where water gathers, and dig no trenches. If lightning is close, leave ridges and lone trees and wait it out low.'},
+{n:'First-aid basics',s:'Small kit, calm head',
+b:'<b>Carry for the likely, know the serious.</b> Plasters, antiseptic, gauze, pain relief, antihistamine, rehydration salts and personal medicines cover most nights. Know the nearest hospital before you arrive; confusion, stopped shivering or a head injury means drive out now.'}
+];
+var STYLES={
+car:{shared:18,per:6,label:'car camp'},
+bike:{shared:9,per:4.5,label:'bike trip'},
+trek:{shared:7,per:4,label:'trek-in'}
+};
+var KEY='campkit-v1';
+function seedState(){
+var packed={};SEED_PACKED.forEach(function(id){packed[id]=true;});
+var crit={};CRITERIA.forEach(function(c){crit[c.id]=c.seed;});
+return {people:4,nights:2,temp:8,style:'car',packed:packed,custom:[],crit:crit,
+pitchDone:{},meals:{maggi:true,khichdi:true},go:{},lnt:{},
+budget:{site:800,food:2400,fuel:1200,gear:0},
+packFilter:'all',seenIntro:false,coachDone:false};
+}
+var state=seedState();
+try{
+var raw=window.localStorage.getItem(KEY);
+if(raw){var saved=JSON.parse(raw);if(saved&&typeof saved==='object'){
+var base=seedState();
+for(var k in base){if(saved[k]!==undefined)state[k]=saved[k];}
+}}
+}catch(e){}
+function save(){try{window.localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+(function(){
+var title=$('#introTitle');
+'CampKit'.split('').forEach(function(ch,i){
+var s=document.createElement('span');s.textContent=ch;s.style.animationDelay=(0.15+i*0.09)+'s';title.appendChild(s);
+});
+var stars=$('#introStars');
+for(var i=0;i<46;i++){var d=document.createElement('i');
+d.style.left=(Math.random()*100)+'%';d.style.top=(Math.random()*62)+'%';
+d.style.animationDelay=(Math.random()*2.6)+'s';stars.appendChild(d);}
+var intro=$('#intro'),done=false;
+function hide(){if(done)return;done=true;intro.classList.add('hide');
+if(!state.seenIntro){state.seenIntro=true;save();}}
+if(state.seenIntro||reduced){intro.classList.add('quick');setTimeout(hide,reduced?60:1050);}
+else setTimeout(hide,2750);
+intro.addEventListener('click',hide);
+intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='Escape')hide();});
+})();
+(function(){
+var cv=$('#embers');if(!cv||reduced)return;
+var ctx=null;try{ctx=cv.getContext&&cv.getContext('2d');}catch(e){}
+if(!ctx)return;
+var W=0,H=0,parts=[],running=true;
+function size(){W=cv.width=cv.offsetWidth||800;H=cv.height=cv.offsetHeight||430;}
+size();window.addEventListener('resize',size);
+for(var i=0;i<42;i++)parts.push(spawn(true));
+function spawn(any){return{x:Math.random()*W,y:any?Math.random()*H:H+8,r:1+Math.random()*2.6,
+vy:-(0.25+Math.random()*0.75),vx:(Math.random()-0.5)*0.35,life:Math.random()*Math.PI*2};}
+function tick(){
+if(!running)return;
+ctx.clearRect(0,0,W,H);
+parts.forEach(function(p,i){
+p.y+=p.vy;p.x+=p.vx+Math.sin(p.life+=0.02)*0.25;
+if(p.y<-10)parts[i]=spawn(false);
+var a=0.35+0.4*Math.abs(Math.sin(p.life));
+ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle='rgba(244,180,90,'+a.toFixed(2)+')';ctx.fill();
+});
+window.requestAnimationFrame(tick);
+}
+if(window.requestAnimationFrame)window.requestAnimationFrame(tick);
+document.addEventListener('visibilitychange',function(){
+running=!document.hidden;
+if(running&&window.requestAnimationFrame)window.requestAnimationFrame(tick);
+});
+})();
+(function(){
+var secs=$$('.section');
+if('IntersectionObserver' in window&&!reduced){
+var io=new IntersectionObserver(function(es){
+es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+},{threshold:0.08});
+secs.forEach(function(s){io.observe(s);});
+var navIo=new IntersectionObserver(function(es){
+es.forEach(function(en){if(en.isIntersecting){
+$$('#trailNav .waypoint').forEach(function(a){
+a.classList.toggle('on',a.getAttribute('data-nav')===en.target.id);});
+}});
+},{rootMargin:'-38% 0px -52% 0px'});
+secs.forEach(function(s){navIo.observe(s);});
+}else secs.forEach(function(s){s.classList.add('in');});
+})();
+function renderCoach(){$('#coach').classList.toggle('hide',!!state.coachDone);}
+$('#coachDone').addEventListener('click',function(){
+state.coachDone=true;save();renderCoach();
+var el=$('#plan');try{el.scrollIntoView({behavior:reduced?'auto':'smooth'});}catch(e){}
+});
+function planMath(){
+var p=state.people,n=state.nights,t=state.temp,st=STYLES[state.style]||STYLES.car;
+var berth=p+1,bag=t-5,water=3*p*n,food=0.8*p*n;
+var total=st.shared+st.per*p+food+water;
+return{p:p,n:n,t:t,berth:berth,bag:bag,water:water,food:food,total:total,per:total/p,style:st};
+}
+function renderPlan(){
+var m=planMath();
+$('#peopleOut').innerHTML=m.p+'<small>'+(m.p===1?'person':'people')+'</small>';
