@@ -236,3 +236,115 @@ style="transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.3,1)"/>
 <h3>Raise the tent — six steps</h3>
 <p class="helper" style="margin-bottom:14px">Tap each step as you finish it. <b id="pitchProgress">0 of 6 done.</b></p>
 <ol class="steps" id="pitchSteps"></ol>
+</div>
+</div>
+</div>
+</section>
+<section class="section reveal" id="eat">
+<div class="secHead"><span class="secNum">04</span>
+<div><h2>The camp kitchen</h2>
+<p>Pick the meals you fancy. CampKit scales every ingredient to your group and nights, then writes the shopping list.</p></div>
+</div>
+<div class="card" style="margin-bottom:18px">
+<h3>Pick your meals</h3>
+<p class="helper" id="servingsNote" style="margin-bottom:16px">Servings: 4 people × 2 nights = <b>8 servings</b> of each picked meal.</p>
+<div class="mealGrid" id="mealGrid"></div>
+<p class="helper"><b>What this means:</b> one serving is one person eating that meal once. Pick two meals and each person eats each meal once per night — swap freely, the maths follows.</p>
+</div>
+<div class="card">
+<h3>Shopping list</h3>
+<p class="helper" style="margin-bottom:10px">Same ingredients from different meals are added together, so you buy one bag of onions, not three.</p>
+<ul class="shopList" id="shopList"></ul>
+<div class="actionRow">
+<button type="button" class="btn btnPrimary" id="copyShop">Copy shopping list</button>
+</div>
+<p class="msg" id="shopMsg" role="status"></p>
+</div>
+</section>
+<section class="section reveal" id="safe">
+<div class="secHead"><span class="secNum">05</span>
+<div><h2>Stay safe, leave no trace</h2>
+<p>The unglamorous waypoint that makes the trip. Four checks before you leave, six habits while you are there.</p></div>
+</div>
+<div class="grid2" style="margin-bottom:18px">
+<div class="card">
+<h3>Go / no-go checklist</h3>
+<p class="helper" id="goProgress" style="margin-bottom:14px">0 of 4 checks done.</p>
+<ul class="checkList" id="goList"></ul>
+<p class="helper" id="goVerdict"><b>What this means:</b> all four ticked is a green light. Any box empty is a reason to pause, not a detail.</p>
+</div>
+<div class="card">
+<h3>Leave no trace — six habits</h3>
+<p class="helper" id="lntProgress" style="margin-bottom:14px">0 of 6 habits pledged.</p>
+<ul class="checkList" id="lntList"></ul>
+</div>
+</div>
+<div class="grid2" style="margin-bottom:18px">
+<div class="card">
+<h3>Split the budget</h3>
+<p class="helper" style="margin-bottom:16px">Rupees for the whole group. CampKit divides by <b id="budgetPeople">4 people</b>.</p>
+<div class="budgetRow"><label for="budSite">Campsite fee<small>Per tent, per night — total for the trip</small></label>
+<input type="number" id="budSite" min="0" step="50" value="800"></div>
+<div class="budgetRow"><label for="budFood">Food &amp; drink<small>Everything on the shopping list, plus snacks</small></label>
+<input type="number" id="budFood" min="0" step="50" value="2400"></div>
+<div class="budgetRow"><label for="budFuel">Fuel / travel<small>Petrol, tolls, bus or train fares</small></label>
+<input type="number" id="budFuel" min="0" step="50" value="1200"></div>
+<div class="budgetRow"><label for="budGear">Gear hire<small>Tent or bag rental, if you are not buying</small></label>
+<input type="number" id="budGear" min="0" step="50" value="0"></div>
+<div class="budgetTotal">
+<div><span>Whole trip</span><b id="budTotal">₹4,400</b></div>
+<div><span>Per person</span><b id="budPer">₹1,100</b></div>
+</div>
+</div>
+<div class="card">
+<h3>Field guides</h3>
+<p class="helper" style="margin-bottom:14px">Six short reads for the problems that actually ruin nights. Tap to open.</p>
+<div id="guideList"></div>
+</div>
+</div>
+<div class="darkBand">
+<h2>Take the plan with you</h2>
+<p>Copy a summary for the group chat, clear the samples, or erase everything saved on this device.</p>
+<div class="actionRow">
+<button type="button" class="btn btnPrimary" id="copySummary">Copy trip summary</button>
+<button type="button" class="btn btnGhost" id="removeSamples">Remove samples</button>
+<button type="button" class="btn btnDanger" id="eraseAll">Erase everything</button>
+</div>
+<p class="msg" id="safeMsg" role="status"></p>
+</div>
+</section>
+<footer>
+<b>CampKit</b> — one night under canvas. Your plan, ticks and budget live only in this browser's local storage; nothing is uploaded and there is no account.
+Weights, ratings and quantities are planning estimates — always check the forecast, local rules and your own gear before you go.
+</footer>
+</main>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function fmt(n,d){var v=Number(n).toFixed(d==null?1:d);return v.replace(/\.0$/,'');}
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+var reduced=false;
+try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
+var GEAR=[
+{g:'Shelter',items:[
+{id:'tent',n:'Tent + poles',note:'Check every pole section first.',w:3200},
+{id:'footprint',n:'Groundsheet / footprint',note:'Keeps the floor dry.',w:450},
+{id:'pegs',n:'Pegs + mallet',note:'Two spares; one always bends.',w:600},
+{id:'tarp',n:'Tarp + cord',note:'A cooking roof for rain.',w:800},
+{id:'guyline',n:'Spare guyline',note:'For the midnight snap.',w:150}]},
+{g:'Sleep',items:[
+{id:'bag',n:'Sleeping bag',note:'Rated per waypoint 01.',w:1100},
+{id:'mat',n:'Sleeping mat',note:'Ground insulation matters most.',w:550},
+{id:'pillow',n:'Camp pillow',note:'Or a sack of spare clothes.',w:250},
+{id:'liner',n:'Bag liner',note:'Warmth, and a clean bag.',w:300},
+{id:'blanket',n:'Extra blanket',note:'For star-gazing.',w:900}]},
+{g:'Kitchen',items:[
+{id:'stove',n:'Stove',note:'Test it at home first.',w:650},
+{id:'gas',n:'Gas canister',note:'One per two nights is safe.',w:450},
+{id:'pots',n:'Pot + pan set',note:'One lidded pot cooks most things.',w:700}
