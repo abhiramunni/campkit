@@ -752,3 +752,121 @@ document.execCommand('copy');document.body.removeChild(ta);done();
 }catch(e){msgEl.textContent='Copy did not work here — long-press the list to copy it manually.';}
 }
 if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done,fallback);
+}else fallback();
+}
+$('#copyShop').addEventListener('click',function(){
+var list=shopping();
+if(!list.length){$('#shopMsg').textContent='Pick at least one meal first.';return;}
+var picked=MEALS.filter(function(m){return state.meals[m.id];}).map(function(m){return m.n;}).join(', ');
+var text='CampKit shopping list — '+state.people+' people × '+state.nights+' nights ('+servings()+' servings each)\nMeals: '+picked+'\n'+
+list.map(function(i){return '- '+i.n+': '+qtyText(i.qty,i.unit);}).join('\n');
+copyText(text,$('#shopMsg'),'Shopping list copied — paste it anywhere.');
+});
+function renderChecks(listId,items,bucket,progressId,progressText){
+$(listId).innerHTML=items.map(function(it){
+var done=!!state[bucket][it.id];
+return '<li data-check="'+it.id+'" class="'+(done?'done':'')+'" role="button" tabindex="0" aria-pressed="'+done+'">'+
+'<span class="box">'+CHECK+'</span><span><b>'+esc(it.n)+'</b><p>'+esc(it.p)+'</p></span></li>';
+}).join('');
+$$(listId+' li').forEach(function(li){
+function toggle(){var id=li.getAttribute('data-check');
+state[bucket][id]=!state[bucket][id];save();renderSafe();}
+li.addEventListener('click',toggle);
+li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+});
+var done=items.filter(function(it){return state[bucket][it.id];}).length;
+$(progressId).textContent=progressText(done,items.length);
+return done;
+}
+function renderSafe(){
+var goDone=renderChecks('#goList',GO,'go','#goProgress',function(d,t){return d+' of '+t+' checks done.';});
+renderChecks('#lntList',LNT,'lnt','#lntProgress',function(d,t){return d+' of '+t+' habits pledged.';});
+$('#goVerdict').innerHTML=goDone===GO.length
+? '<b>Green light.</b> All four checks done — go well, and come back with stories.'
+: '<b>What this means:</b> all four ticked is a green light. Any box empty is a reason to pause, not a detail.';
+renderBudget();
+}
+function budgetMath(){
+var b=state.budget,total=(+b.site||0)+(+b.food||0)+(+b.fuel||0)+(+b.gear||0);
+return{total:total,per:state.people?total/state.people:total};
+}
+function renderBudget(){
+$('#budSite').value=state.budget.site;$('#budFood').value=state.budget.food;
+$('#budFuel').value=state.budget.fuel;$('#budGear').value=state.budget.gear;
+var m=budgetMath();
+$('#budTotal').textContent=inr(m.total);
+$('#budPer').textContent=inr(m.per);
+}
+[['#budSite','site'],['#budFood','food'],['#budFuel','fuel'],['#budGear','gear']].forEach(function(pair){
+$(pair[0]).addEventListener('input',function(){
+state.budget[pair[1]]=clamp(parseFloat(this.value)||0,0,1000000);save();
+var m=budgetMath();$('#budTotal').textContent=inr(m.total);$('#budPer').textContent=inr(m.per);
+});
+});
+function renderGuides(){
+$('#guideList').innerHTML=GUIDES.map(function(g,i){
+return '<div class="guide" data-guide="'+i+'"><button type="button" class="guideHead" aria-expanded="false">'+
+'<span><b>'+esc(g.n)+'</b><small>'+esc(g.s)+'</small></span><span class="gArrow">+</span></button>'+
+'<div class="guideBody"><div>'+g.b+'</div></div></div>';
+}).join('');
+$$('#guideList .guideHead').forEach(function(h){
+h.addEventListener('click',function(){
+var g=h.parentElement,open=g.classList.toggle('open');
+h.setAttribute('aria-expanded',open?'true':'false');
+});
+});
+}
+$('#copySummary').addEventListener('click',function(){
+var m=planMath(),s=scoreMath(),b=budgetMath();
+var items=allGear(),packed=items.filter(function(i){return state.packed[i.id];}).length;
+var picked=MEALS.filter(function(x){return state.meals[x.id];}).map(function(x){return x.n;}).join(', ')||'none picked yet';
+var goDone=GO.filter(function(x){return state.go[x.id];}).length;
+var text='CampKit trip summary\n'+
+m.p+' people · '+m.n+' nights · '+m.t+'°C after dark · '+(STYLES[state.style]||STYLES.car).label+'\n'+
+'Tent: '+m.berth+'-berth · Sleeping bags: '+m.bag+'°C comfort · Water: '+m.water+' L\n'+
+'Food: '+fmt(m.food)+' kg · Total kit: '+fmt(m.total)+' kg ('+fmt(m.per)+' kg each)\n'+
+'Packed: '+packed+' of '+items.length+' items · Campsite score: '+s.score+'/100\n'+
+'Meals: '+picked+'\n'+
+'Budget: '+inr(b.total)+' total, '+inr(b.per)+' per person\n'+
+'Go / no-go: '+goDone+' of '+GO.length+' checks done';
+copyText(text,$('#safeMsg'),'Trip summary copied — paste it in the group chat.');
+});
+$('#removeSamples').addEventListener('click',function(){
+GEAR.forEach(function(gr){gr.items.forEach(function(it){delete state.packed[it.id];});});
+state.meals={};state.pitchDone={};state.go={};state.lnt={};
+state.budget={site:0,food:0,fuel:0,gear:0};
+save();renderAll();
+$('#safeMsg').textContent='Samples cleared. Your own gear items and plan settings are untouched.';
+});
+var eraseArmed=false,eraseTimer=null;
+$('#eraseAll').addEventListener('click',function(){
+var btn=this;
+if(!eraseArmed){
+eraseArmed=true;btn.classList.add('armed');btn.textContent='Tap again to erase everything';
+$('#safeMsg').textContent='This deletes your plan, ticks, custom gear and budget from this device.';
+eraseTimer=setTimeout(function(){eraseArmed=false;btn.classList.remove('armed');
+btn.textContent='Erase everything';},4000);
+return;
+}
+clearTimeout(eraseTimer);eraseArmed=false;
+btn.classList.remove('armed');btn.textContent='Erase everything';
+try{window.localStorage.removeItem(KEY);}catch(e){}
+var keepIntro=state.seenIntro;
+state=seedState();state.seenIntro=keepIntro;state.coachDone=true;
+save();renderAll();renderCoach();
+$('#safeMsg').textContent='Everything erased. Fresh snow, fresh start.';
+});
+function renderAll(){
+renderPlan();renderPack();renderScore();renderPitchSteps();renderEat();renderSafe();
+}
+renderCoach();
+renderCrit();
+renderGuides();
+renderAll();
+window.CampKit={state:function(){return state;},planMath:planMath,scoreMath:scoreMath,
+shopping:shopping,budgetMath:budgetMath,allGear:allGear};
+})();
+</script>
+</body>
+</html>
